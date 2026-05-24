@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Générateur d'images IA — OpenAI DALL·E 3, Google Imagen 3, Claude">
+  <title>AI Image Generator</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Mesh background -->
+<div class="bg-mesh" aria-hidden="true"></div>
+
+<!-- ══════════════════════════════════════════════════════════
+     HEADER
+════════════════════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo" aria-hidden="true">✦</div>
+    <h1 class="header-title">AI <span>Image</span> Generator</h1>
+  </div>
+
+  <div class="header-badges" aria-label="Fournisseurs actifs">
+    <div class="api-badge" data-provider="openai">
+      <span class="dot"></span> OpenAI
+    </div>
+    <div class="api-badge" data-provider="gemini">
+      <span class="dot"></span> Gemini
+    </div>
+    <div class="api-badge" data-provider="claude">
+      <span class="dot"></span> Claude
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════════
+     LAYOUT
+════════════════════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ────────────────────────────────────────────────────────
+       SIDEBAR — Panneau de configuration
+  ─────────────────────────────────────────────────────────── -->
+  <aside class="sidebar" aria-label="Paramètres de génération">
+    <div class="sidebar-inner">
+
+      <!-- ▸ Fournisseur IA -->
+      <div>
+        <p class="field-label" style="margin-bottom:8px;">Fournisseur IA</p>
+        <div class="provider-tabs" role="tablist" aria-label="Fournisseur">
+          <button class="provider-tab active" data-provider="openai" role="tab" aria-selected="true">
+            <span class="tab-icon">🎨</span> DALL·E 3
+          </button>
+          <button class="provider-tab" data-provider="gemini" role="tab" aria-selected="false">
+            <span class="tab-icon">🌟</span> Imagen 3
+          </button>
+          <button class="provider-tab" data-provider="claude" role="tab" aria-selected="false">
+            <span class="tab-icon">⚡</span> Claude
+          </button>
+        </div>
+
+        <!-- Note Claude -->
+        <div id="claude-note" style="display:none; margin-top:8px; padding:10px 12px;
+          background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.25);
+          border-radius:10px; font-size:.78rem; color:#fcd34d; align-items:flex-start; gap:8px;">
+          <span style="flex-shrink:0;">💡</span>
+          <span>Claude <strong>optimise votre prompt</strong>, puis DALL·E 3 génère l'image. Nécessite les deux clés API.</span>
+        </div>
+      </div>
+
+      <!-- ▸ Prompt -->
+      <div class="section default-open" id="section-prompt">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">✍️</span> Prompt
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="prompt-wrap">
+            <textarea
+              id="prompt-input"
+              class="prompt-textarea"
+              placeholder="Décrivez votre image... Ex : Un renard roux assis sur un rocher au coucher du soleil, forêt automnale"
+              rows="4"
+              maxlength="800"
+              aria-label="Prompt de génération"
+            ></textarea>
+            <span id="prompt-counter" class="prompt-counter">0 / 800</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Sujets -->
+      <div class="section default-open" id="section-subjects">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">🎭</span> Sujets
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <p style="font-size:.75rem; color:var(--text-3); margin-bottom:10px;">
+            Cochez les éléments à inclure dans l'image.
+          </p>
+          <div class="check-grid">
+            <label class="check-item" data-value="humans">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>👤 Humains</span>
+            </label>
+            <label class="check-item" data-value="animals">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>🐾 Animaux</span>
+            </label>
+            <label class="check-item" data-value="objects">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>📦 Objets</span>
+            </label>
+            <label class="check-item" data-value="nature">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>🌿 Nature</span>
+            </label>
+            <label class="check-item" data-value="architecture">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>🏛️ Architecture</span>
+            </label>
+            <label class="check-item" data-value="vehicles">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>🚗 Véhicules</span>
+            </label>
+            <label class="check-item" data-value="food">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>🍽️ Nourriture</span>
+            </label>
+            <label class="check-item" data-value="technology">
+              <input type="checkbox">
+              <span class="check-box"></span>
+              <span>💻 Technologie</span>
+            </label>
+          </div>
+
+          <!-- Options humains (conditionnelles) -->
+          <div class="human-options" id="human-options" aria-live="polite">
+            <p class="opt-label" style="margin-bottom:10px;">👤 Paramètres humain</p>
+
+            <p class="opt-label">Couleur de peau</p>
+            <div class="skin-grid" role="group" aria-label="Couleur de peau">
+              <div class="skin-swatch" data-tone="very_light"  role="radio" aria-label="Très claire" tabindex="0" data-tip="Très claire"></div>
+              <div class="skin-swatch" data-tone="light"       role="radio" aria-label="Claire" tabindex="0" data-tip="Claire"></div>
+              <div class="skin-swatch" data-tone="medium"      role="radio" aria-label="Médium" tabindex="0" data-tip="Médium"></div>
+              <div class="skin-swatch" data-tone="olive"       role="radio" aria-label="Olivâtre" tabindex="0" data-tip="Olivâtre"></div>
+              <div class="skin-swatch" data-tone="brown"       role="radio" aria-label="Brun" tabindex="0" data-tip="Brun"></div>
+              <div class="skin-swatch" data-tone="dark"        role="radio" aria-label="Foncé" tabindex="0" data-tip="Foncé"></div>
+              <div class="skin-swatch" data-tone="very_dark"   role="radio" aria-label="Très foncé" tabindex="0" data-tip="Très foncé"></div>
+            </div>
+
+            <div class="human-row mt-10">
+              <div class="field-group">
+                <label class="field-label" for="human-age">Âge</label>
+                <select class="field-select" id="human-age">
+                  <option value="">Non précisé</option>
+                  <option value="baby (0-2 years old)">Bébé (0-2 ans)</option>
+                  <option value="young child (3-7 years old)">Enfant (3-7 ans)</option>
+                  <option value="child (8-12 years old)">Enfant (8-12 ans)</option>
+                  <option value="teenager (13-18 years old)">Adolescent</option>
+                  <option value="young adult (20s)">Jeune adulte (20s)</option>
+                  <option value="adult (30s)">Adulte (30s)</option>
+                  <option value="middle-aged adult (40-50 years old)">Adulte (40-50 ans)</option>
+                  <option value="senior (60+ years old)">Senior (60+)</option>
+                  <option value="elderly (80+ years old)">Âgé (80+)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="human-gender">Genre</label>
+                <select class="field-select" id="human-gender">
+                  <option value="">Non précisé</option>
+                  <option value="man">Homme</option>
+                  <option value="woman">Femme</option>
+                  <option value="nonbinary">Non-binaire</option>
+                  <option value="child">Enfant</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Localisation -->
+      <div class="section" id="section-location">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">🌍</span> Localisation
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="field-group" style="margin-bottom:8px;">
+            <label class="field-label" for="location-select">Continent / Région</label>
+            <select class="field-select" id="location-select">
+              <option value="">Aucune</option>
+              <optgroup label="Continents">
+                <option value="Europe">Europe</option>
+                <option value="Africa">Afrique</option>
+                <option value="North America">Amérique du Nord</option>
+                <option value="South America">Amérique du Sud</option>
+                <option value="Asia">Asie</option>
+                <option value="Southeast Asia">Asie du Sud-Est</option>
+                <option value="Middle East">Moyen-Orient</option>
+                <option value="Oceania">Océanie</option>
+              </optgroup>
+              <optgroup label="Pays populaires">
+                <option value="France">France</option>
+                <option value="Japan">Japon</option>
+                <option value="United States">États-Unis</option>
+                <option value="Brazil">Brésil</option>
+                <option value="India">Inde</option>
+                <option value="Morocco">Maroc</option>
+                <option value="Nigeria">Nigeria</option>
+                <option value="South Korea">Corée du Sud</option>
+                <option value="Mexico">Mexique</option>
+                <option value="Italy">Italie</option>
+                <option value="Russia">Russie</option>
+                <option value="Egypt">Égypte</option>
+                <option value="China">Chine</option>
+                <option value="Australia">Australie</option>
+                <option value="Sweden">Suède</option>
+                <option value="Saudi Arabia">Arabie Saoudite</option>
+                <option value="Colombia">Colombie</option>
+                <option value="Ethiopia">Éthiopie</option>
+                <option value="Indonesia">Indonésie</option>
+                <option value="Turkey">Turquie</option>
+              </optgroup>
+              <optgroup label="Environnements">
+                <option value="a tropical jungle">Jungle tropicale</option>
+                <option value="a snowy mountain">Montagne enneigée</option>
+                <option value="a desert">Désert</option>
+                <option value="an underwater world">Monde sous-marin</option>
+                <option value="a futuristic city">Ville futuriste</option>
+                <option value="a medieval village">Village médiéval</option>
+                <option value="outer space">Espace</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="location-custom">Ou précisez librement</label>
+            <input type="text" class="field-input" id="location-custom" placeholder="Ex : Paris, Tokyo, un village breton...">
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Format (ratio) -->
+      <div class="section default-open" id="section-format">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">📐</span> Format
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="pill-grid cols-4" role="group" aria-label="Format d'image">
+
+            <button class="format-pill active" data-group="format" data-value="1:1"
+              aria-label="Carré 1:1" aria-pressed="true">
+              <div class="format-preview" style="width:22px;height:22px;"></div>
+              <span>1:1</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="4:3"
+              aria-label="Paysage 4:3" aria-pressed="false">
+              <div class="format-preview" style="width:26px;height:20px;"></div>
+              <span>4:3</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="3:4"
+              aria-label="Portrait 3:4" aria-pressed="false">
+              <div class="format-preview" style="width:18px;height:24px;"></div>
+              <span>3:4</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="16:9"
+              aria-label="Cinéma 16:9" aria-pressed="false">
+              <div class="format-preview" style="width:28px;height:16px;"></div>
+              <span>16:9</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="9:16"
+              aria-label="Portrait 9:16" aria-pressed="false">
+              <div class="format-preview" style="width:14px;height:24px;"></div>
+              <span>9:16</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="3:2"
+              aria-label="Photo 3:2" aria-pressed="false">
+              <div class="format-preview" style="width:26px;height:18px;"></div>
+              <span>3:2</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="2:3"
+              aria-label="Portrait 2:3" aria-pressed="false">
+              <div class="format-preview" style="width:16px;height:24px;"></div>
+              <span>2:3</span>
+            </button>
+
+            <button class="format-pill" data-group="format" data-value="21:9"
+              aria-label="Ultra-large 21:9" aria-pressed="false">
+              <div class="format-preview" style="width:30px;height:13px;"></div>
+              <span>21:9</span>
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Éclairage -->
+      <div class="section default-open" id="section-lighting">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">💡</span> Éclairage
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="pill-grid cols-3" role="group" aria-label="Éclairage">
+
+            <button class="pill" data-group="lighting" data-value="golden_hour">
+              <span class="pill-icon">🌅</span>Golden Hour
+            </button>
+            <button class="pill" data-group="lighting" data-value="blue_hour">
+              <span class="pill-icon">🌆</span>Blue Hour
+            </button>
+            <button class="pill" data-group="lighting" data-value="sunset">
+              <span class="pill-icon">🌇</span>Sunset
+            </button>
+            <button class="pill" data-group="lighting" data-value="sunrise">
+              <span class="pill-icon">🌄</span>Sunrise
+            </button>
+            <button class="pill" data-group="lighting" data-value="noon">
+              <span class="pill-icon">☀️</span>Midi zénith
+            </button>
+            <button class="pill" data-group="lighting" data-value="overcast">
+              <span class="pill-icon">☁️</span>Nuageux
+            </button>
+            <button class="pill" data-group="lighting" data-value="foggy">
+              <span class="pill-icon">🌫️</span>Brumeux
+            </button>
+            <button class="pill" data-group="lighting" data-value="night">
+              <span class="pill-icon">🌙</span>Nuit
+            </button>
+            <button class="pill" data-group="lighting" data-value="studio">
+              <span class="pill-icon">🔦</span>Studio
+            </button>
+            <button class="pill" data-group="lighting" data-value="backlight">
+              <span class="pill-icon">✨</span>Contre-jour
+            </button>
+            <button class="pill" data-group="lighting" data-value="storm">
+              <span class="pill-icon">⛈️</span>Orageux
+            </button>
+            <button class="pill" data-group="lighting" data-value="neon">
+              <span class="pill-icon">🌈</span>Néon
+            </button>
+            <button class="pill" data-group="lighting" data-value="candlelight">
+              <span class="pill-icon">🕯️</span>Bougie
+            </button>
+            <button class="pill" data-group="lighting" data-value="underwater">
+              <span class="pill-icon">🌊</span>Sous l'eau
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Angle de caméra -->
+      <div class="section default-open" id="section-angle">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">🎬</span> Vue / Angle
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="pill-grid cols-3" role="group" aria-label="Angle de caméra">
+
+            <button class="pill" data-group="angle" data-value="front">
+              <span class="pill-icon">⬆️</span>Face
+            </button>
+            <button class="pill" data-group="angle" data-value="back">
+              <span class="pill-icon">⬇️</span>Arrière
+            </button>
+            <button class="pill" data-group="angle" data-value="three_quarter">
+              <span class="pill-icon">↗️</span>3/4
+            </button>
+            <button class="pill" data-group="angle" data-value="side">
+              <span class="pill-icon">➡️</span>Profil
+            </button>
+            <button class="pill" data-group="angle" data-value="bird_eye">
+              <span class="pill-icon">🦅</span>Plongée
+            </button>
+            <button class="pill" data-group="angle" data-value="low_angle">
+              <span class="pill-icon">🐜</span>Contre-plongée
+            </button>
+            <button class="pill" data-group="angle" data-value="dutch">
+              <span class="pill-icon">📐</span>Dutch angle
+            </button>
+            <button class="pill" data-group="angle" data-value="macro">
+              <span class="pill-icon">🔬</span>Macro
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Style artistique -->
+      <div class="section default-open" id="section-style">
+        <div class="section-header">
+          <span class="section-label">
+            <span class="section-icon">🖼️</span> Style artistique
+          </span>
+          <span class="section-chevron">▼</span>
+        </div>
+        <div class="section-body">
+          <div class="pill-grid cols-3" role="group" aria-label="Style artistique">
+
+            <button class="pill active" data-group="style" data-value="photo">
+              <span class="pill-icon">📷</span>Photo
+            </button>
+            <button class="pill" data-group="style" data-value="cinematic">
+              <span class="pill-icon">🎥</span>Cinéma
+            </button>
+            <button class="pill" data-group="style" data-value="illustration">
+              <span class="pill-icon">🎨</span>Illustration
+            </button>
+            <button class="pill" data-group="style" data-value="watercolor">
+              <span class="pill-icon">💧</span>Aquarelle
+            </button>
+            <button class="pill" data-group="style" data-value="oil">
+              <span class="pill-icon">🖌️</span>Huile
+            </button>
+            <button class="pill" data-group="style" data-value="sketch">
+              <span class="pill-icon">✏️</span>Esquisse
+            </button>
+            <button class="pill" data-group="style" data-value="3d_render">
+              <span class="pill-icon">⬡</span>3D Render
+            </button>
+            <button class="pill" data-group="style" data-value="anime">
+              <span class="pill-icon">⛩️</span>Anime
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ▸ Bouton Générer -->
+      <button id="btn-generate" class="btn-generate" aria-label="Générer l'image">
+        <div class="spinner" aria-hidden="true"></div>
+        <span class="btn-text">✦ &nbsp;Générer l'image</span>
+      </button>
+
+    </div><!-- /sidebar-inner -->
+  </aside>
+
+  <!-- ────────────────────────────────────────────────────────
+       ZONE RÉSULTAT
+  ─────────────────────────────────────────────────────────── -->
+  <main class="result-area" aria-label="Zone de résultat">
+
+    <!-- Scène image -->
+    <div class="image-stage" id="image-stage" role="img" aria-label="Image générée">
+
+      <!-- Placeholder -->
+      <div class="stage-placeholder">
+        <div class="stage-placeholder-icon" aria-hidden="true">✦</div>
+        <p class="stage-placeholder-title">Prêt à créer</p>
+        <p class="stage-placeholder-sub">
+          Configurez vos paramètres à gauche et appuyez sur <strong>Générer</strong> pour créer votre image.
+        </p>
+      </div>
+
+      <!-- Image résultat -->
+      <img id="result-image" class="result-image" alt="Image générée par IA">
+
+      <!-- Loading overlay -->
+      <div class="loading-overlay" id="loading-overlay" aria-live="polite" aria-label="Génération en cours">
+        <div class="loader-ring pulse-glow" aria-hidden="true"></div>
+        <p class="loading-text">Génération en cours…</p>
+        <p class="loading-sub">Cela peut prendre 10 à 30 secondes</p>
+      </div>
+
+      <!-- Error box -->
+      <div class="error-box" id="error-box" role="alert">
+        <div class="error-icon" aria-hidden="true">⚠️</div>
+        <p class="error-msg" id="error-msg">Une erreur est survenue.</p>
+        <button class="btn-retry" onclick="retryGenerate()">Réessayer</button>
+      </div>
+
+      <!-- Actions -->
+      <div class="image-actions" aria-label="Actions image">
+        <button class="btn-action" id="btn-download" onclick="downloadImage()"
+          data-url="" data-b64="0" aria-label="Télécharger">
+          ⬇ Télécharger
+        </button>
+        <button class="btn-action" onclick="copyPrompt()" aria-label="Copier le prompt">
+          📋 Copier prompt
+        </button>
+      </div>
+
+    </div><!-- /image-stage -->
+
+    <!-- Méta-informations -->
+    <div class="result-meta" id="result-meta" aria-live="polite">
+      <div class="meta-row">
+        <span class="meta-key">Fournisseur</span>
+        <span class="meta-value"><span class="meta-badge" id="meta-provider">—</span></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Format</span>
+        <span class="meta-value" id="meta-ratio">—</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Prompt</span>
+        <span class="meta-value" id="meta-prompt" style="font-style:italic;"></span>
+      </div>
+      <div class="meta-row" style="display:none;">
+        <span class="meta-key">Amélioré</span>
+        <span class="meta-value" id="meta-enhanced" style="font-style:italic; color:var(--purple-light);"></span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Généré le</span>
+        <span class="meta-value" id="meta-time">—</span>
+      </div>
+    </div>
+
+    <!-- Historique -->
+    <div class="history-section" id="history-section">
+      <div class="history-header">
+        <h2 class="history-title">📁 Historique de session</h2>
+        <button class="btn-clear-history" onclick="clearHistory()" aria-label="Effacer l'historique">
+          Effacer tout
+        </button>
+      </div>
+      <div class="history-grid" id="history-grid" aria-label="Images précédentes"></div>
+    </div>
+
+  </main>
+
+</div><!-- /layout -->
+
+<!-- ── Toast container ─────────────────────────────────────── -->
+<div class="toast-container" id="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
